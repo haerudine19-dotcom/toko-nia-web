@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Toko Nia — Luxury Grocery & Wholesale</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        gold: {
+                            100: '#FFF4CC',
+                            200: '#FFE499',
+                            300: '#FFD166',
+                            400: '#E5B84B',
+                            500: '#D4AF37', // Primary Luxury Gold
+                            600: '#AA8C2C',
+                            700: '#80681F',
+                        },
+                        obsidian: {
+                            950: '#070708',
+                            900: '#0D0D10',
+                            800: '#16161B',
+                            700: '#22222A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #070708;
+            color: #F5F5F7;
+            overscroll-behavior-y: contain;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Golden Gradient Text & Borders */
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #FFF4CC 0%, #D4AF37 50%, #AA8C2C 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gold-gradient-bg {
+            background: linear-gradient(135deg, #E5B84B 0%, #D4AF37 50%, #997B23 100%);
+        }
+        .gold-border {
+            border: 1px solid rgba(212, 175, 55, 0.28);
+        }
+        .gold-shadow {
+            box-shadow: 0 8px 30px -6px rgba(212, 175, 55, 0.2);
+        }
+
+        /* Marquee Animation */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 28s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Slow Fly to Cart Animation Element */
+        .flying-item {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #D4AF37;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.8);
+            transition: all 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Bottom Sheet Transition */
+        .sheet-overlay {
+            transition: opacity 0.3s ease;
+        }
+        .sheet-content {
+            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+        }
+        .sheet-content.dragging {
+            transition: none !important;
+        }
+        .sheet-hidden {
+            pointer-events: none;
+        }
+        .sheet-hidden .sheet-overlay { opacity: 0; pointer-events: none; }
+        .sheet-hidden .sheet-content { transform: translateY(100%); pointer-events: none; }
+        body.sheet-open {
+            overflow: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0D0D10; }
+        ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.35); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 55, 0.6); }
+
+        /* Focus-Visible Ring (Luxury Gold Accessibility) */
+        button:focus-visible,
+        a:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px #070708, 0 0 0 4px rgba(212, 175, 55, 0.85);
+            border-radius: 0.75rem;
+        }
+
+        /* Fade Up Animation */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .fade-up {
+            animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        /* Morphing Loading Button */
+        .morph-btn {
+            position: relative;
+            overflow: hidden;
+            transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                        border-radius 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                        padding 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                        background-color 0.3s ease,
+                        transform 0.2s ease,
+                        opacity 0.2s ease;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .morph-btn.is-loading {
+            width: 48px !important;
+            height: 48px !important;
+            padding: 0 !important;
+            border-radius: 9999px !important;
+            pointer-events: none;
+        }
+        .morph-btn.is-loading .morph-label {
+            opacity: 0;
+            position: absolute;
+            transform: scale(0.8);
+            transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+        .morph-btn .morph-spinner {
+            display: none;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(7, 7, 8, 0.25);
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: morphSpin 0.7s linear infinite;
+        }
+        .morph-btn.is-loading .morph-spinner {
+            display: block;
+        }
+        .morph-btn.is-success {
+            width: 48px !important;
+            height: 48px !important;
+            padding: 0 !important;
+            border-radius: 9999px !important;
+            background: #10B981 !important;
+            color: #FFFFFF !important;
+            pointer-events: none;
+        }
+        .morph-btn.is-success .morph-label,
+        .morph-btn.is-success .morph-spinner {
+            display: none;
+        }
+        .morph-btn .morph-check {
+            display: none;
+            font-size: 1.15rem;
+        }
+        .morph-btn.is-success .morph-check {
+            display: block;
+            animation: fadeUp 0.25s ease both;
+        }
+        @keyframes morphSpin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-obsidian-950 text-white font-sans antialiased pb-24">
+
+    <!-- Responsive Top Scroll Progress Bar -->
+    <div id="top-progress-container" class="fixed top-0 left-0 right-0 z-[70] h-[3px] bg-transparent pointer-events-none">
+        <div id="top-progress-bar" class="h-full w-0 gold-gradient-bg shadow-[0_0_8px_rgba(212,175,55,0.85)] transition-[width] duration-75 ease-out"></div>
+    </div>
+
+    <!-- Pull to Refresh Indicator -->
+    <div id="ptr-indicator" class="fixed top-0 left-0 right-0 z-50 h-0 overflow-hidden bg-obsidian-900 border-b border-gold-500/20 flex items-center justify-center gap-2 text-xs text-gold-300 transition-all duration-150 pointer-events-none">
+        <i id="ptr-icon" class="fa-solid fa-arrow-down transition-transform duration-200"></i>
+        <span id="ptr-text">Tarik untuk menyegarkan...</span>
+    </div>
+
+    <!-- Top Marquee Banner -->
+    <div class="sticky top-0 z-40 h-[33px] bg-obsidian-950 border-b border-gold-500/25 flex items-center marquee-container">
+        <div class="marquee-content text-xs text-gold-300 tracking-wide">
+            <span class="mx-6"><i class="fa-solid fa-crown mr-1.5"></i>Selamat Datang di Toko Nia — Kp. Kabayan, Ds. Mekarbaru, Kec. Kopo, Kab. Serang</span>
+            <span class="mx-6"><i class="fa-solid fa-truck-fast mr-1.5"></i>Gratis Ongkir Min. Belanja Rp50.000 (Area Maja, Kopo, Cikasungka, Cikoya & Cipining)</span>
+            <span class="mx-6"><i class="fa-regular fa-clock mr-1.5"></i>Buka 07:00–21:00 | Jam Kirim 08:00–17:00 | Hari Jum'at Libur Kirim</span>
+            <span class="mx-6"><i class="fa-solid fa-crown mr-1.5"></i>Selamat Datang di Toko Nia — Kp. Kabayan, Ds. Mekarbaru, Kec. Kopo, Kab. Serang</span>
+            <span class="mx-6"><i class="fa-solid fa-truck-fast mr-1.5"></i>Gratis Ongkir Min. Belanja Rp50.000 (Area Maja, Kopo, Cikasungka, Cikoya & Cipining)</span>
+            <span class="mx-6"><i class="fa-regular fa-clock mr-1.5"></i>Buka 07:00–21:00 | Jam Kirim 08:00–17:00 | Hari Jum'at Libur Kirim</span>
+        </div>
+    </div>
+
+    <!-- Header Navigation -->
+    <header class="bg-obsidian-900/95 backdrop-blur-md border-b border-gold-500/20 sticky top-[33px] z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div onclick="handleSecretOwnerTap()" class="flex items-center gap-3 cursor-pointer select-none">
+                <div class="w-10 h-10 rounded-full gold-gradient-bg flex items-center justify-center shadow-lg text-obsidian-950 font-serif font-bold text-lg">
+                    TN
+                </div>
+                <div>
+                    <h1 class="font-serif text-xl font-bold gold-gradient-text leading-tight">Toko Nia</h1>
+                    <p class="text-[10px] text-gray-400 tracking-widest uppercase">Ecer & Grosir Mewah</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 pt-5 space-y-6">
+
+        <!-- Hero Card -->
+        <section class="fade-up relative overflow-hidden rounded-2xl gold-border bg-gradient-to-br from-obsidian-800 via-obsidian-900 to-obsidian-950 p-5 sm:p-7 gold-shadow" style="animation-delay: 0.05s">
+            <div class="absolute -right-12 -top-12 w-40 h-40 rounded-full bg-gold-500/10 blur-2xl"></div>
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/30 text-gold-300 text-xs font-medium mb-3">
+                        <i class="fa-solid fa-sparkles"></i> Buka Setiap Hari 07:00 – 21:00
+                    </span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mb-2">
+                        Belanja <span class="gold-gradient-text">Ecer & Grosir</span> Lebih Praktis
+                    </h2>
+                    <p class="text-sm text-gray-300 max-w-xl">
+                        Kp. Kabayan, Ds. Mekarbaru, Kec. Kopo, Kab. Serang. Gratis ongkir minimal belanja <strong class="text-gold-300">Rp50.000</strong> (area Maja, Kopo, Cikasungka, Cikoya & Cipining).
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Filter Bar -->
+        <section class="fade-up flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between" style="animation-delay: 0.12s">
+            <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-400/70"></i>
+                <input id="search-input" type="text" oninput="renderProducts()" placeholder="Cari produk kebutuhan Anda..." class="w-full pl-10 pr-4 py-3 rounded-xl bg-obsidian-900 gold-border text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold-400 transition">
+            </div>
+            <div class="flex items-center gap-2 text-xs text-gray-400 bg-obsidian-900 px-3 py-2.5 rounded-xl gold-border">
+                <i class="fa-solid fa-database text-gold-400"></i>
+                <span id="db-status-text">Mode Lokal Aktif</span>
+            </div>
+        </section>
+
+        <!-- Product Grid -->
+        <section id="catalog-section" class="fade-up" style="animation-delay: 0.18s">
+            <!-- Kategori Produk Horizontal (di atas nama produk) -->
+            <div class="mb-4">
+                <div class="flex items-center justify-between mb-2">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-gold-300">
+                        <i class="fa-solid fa-tags mr-1.5"></i>Kategori Produk
+                    </h4>
+                </div>
+                <div id="catalog-categories-bar" class="flex items-center gap-2 overflow-x-auto pb-2"></div>
+            </div>
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-serif text-lg font-semibold gold-gradient-text">Katalog Produk</h3>
+                <span id="product-count" class="text-xs text-gray-400">0 Produk</span>
+            </div>
+            <!-- Active Category Filter Bar -->
+            <div id="active-category-bar" class="hidden mb-3 flex items-center gap-2">
+                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold-500/15 border border-gold-500/35 text-xs text-gold-200 font-medium">
+                    <i class="fa-solid fa-tag text-gold-400 text-[10px]"></i>
+                    <span id="active-category-label">Semua</span>
+                    <button type="button" onclick="clearCategoryFilter()" class="ml-1 w-4 h-4 rounded-full bg-gold-500/25 hover:bg-gold-500/40 text-gold-200 flex items-center justify-center text-[10px]" title="Hapus filter">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </span>
+            </div>
+            <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                <!-- Products injected via JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-obsidian-900/95 backdrop-blur-md border-t border-gold-500/20 px-4 py-2">
+        <div class="max-w-md mx-auto flex items-center justify-around">
+            <button onclick="window.scrollTo({top:0, behavior:'smooth'})" class="flex flex-col items-center gap-1 text-gold-400 text-xs">
+                <i class="fa-solid fa-house text-base"></i>
+                <span>Beranda</span>
+            </button>
+            <button onclick="openSheet('orders-sheet')" class="relative flex flex-col items-center gap-1 text-gray-400 hover:text-gold-300 text-xs transition">
+                <i class="fa-solid fa-box-open text-base"></i>
+                <span id="active-order-dot" class="hidden absolute -top-0.5 right-1 w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                <span>Pesanan</span>
+            </button>
+            <button id="nav-cart-btn" onclick="openSheet('cart-sheet')" class="relative -mt-5 w-14 h-14 rounded-full gold-gradient-bg text-obsidian-950 flex items-center justify-center shadow-lg border-4 border-obsidian-950 transition-transform">
+                <i class="fa-solid fa-cart-shopping text-lg"></i>
+                <span id="nav-cart-badge" class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+            </button>
+            <button onclick="openSheet('customer-sheet')" class="flex flex-col items-center gap-1 text-gray-400 hover:text-gold-300 text-xs transition">
+                <i class="fa-solid fa-user text-base"></i>
+                <span>Akun</span>
+            </button>
+            <button onclick="openSheet('menu-sheet')" class="flex flex-col items-center gap-1 text-gray-400 hover:text-gold-300 text-xs transition">
+                <i class="fa-solid fa-bars text-base"></i>
+                <span>Menu</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ================= BOTTOM SHEETS ================= -->
+
+    <!-- 1. Menu Bottom Sheet -->
+    <div id="menu-sheet" class="sheet-hidden fixed inset-0 z-50 flex items-end justify-center">
+        <div onclick="closeSheet('menu-sheet')" class="sheet-overlay fixed inset-0 bg-black/75 backdrop-blur-sm"></div>
+        <div class="sheet-content relative w-full max-w-lg bg-obsidian-900 rounded-t-3xl gold-border border-b-0 p-5 max-h-[88vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-gold-500/40 rounded-full mx-auto mb-5"></div>
+            <h3 class="font-serif text-xl font-bold gold-gradient-text mb-4">Menu Toko Nia</h3>
+
+            <div class="space-y-2.5">
+                <button onclick="closeSheet('menu-sheet'); openSheet('customer-sheet')" class="w-full flex items-center gap-4 p-3.5 rounded-2xl bg-obsidian-800 hover:bg-obsidian-700 gold-border text-left transition">
+                    <div class="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center"><i class="fa-solid fa-address-card"></i></div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-sm text-white">Data Pelanggan Tersimpan</p>
+                        <p class="text-xs text-gray-400">Nama, WhatsApp, Alamat & Patokan</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-gray-500 text-xs"></i>
+                </button>
+
+                <button onclick="closeSheet('menu-sheet'); openSheet('orders-sheet')" class="w-full flex items-center gap-4 p-3.5 rounded-2xl bg-obsidian-800 hover:bg-obsidian-700 gold-border text-left transition">
+                    <div class="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center"><i class="fa-solid fa-truck-ramp-box"></i></div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-sm text-white">Status Pesanan Real-time</p>
+                        <p class="text-xs text-gray-400">Dikemas, Dikirim & Selesai</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-gray-500 text-xs"></i>
+                </button>
+
+                <a href="https://wa.me/62895415654813?text=Halo%20Toko%20Nia,%20saya%20mau%20bertanya%20tentang%20produk." target="_blank" class="w-full flex items-center gap-4 p-3.5 rounded-2xl bg-green-950/40 hover:bg-green-900/40 border border-green-500/30 text-left transition">
+                    <div class="w-10 h-10 rounded-xl bg-green-500/20 text-green-400 flex items-center justify-center"><i class="fa-brands fa-whatsapp text-lg"></i></div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-sm text-green-300">Hubungi WhatsApp Toko</p>
+                        <p class="text-xs text-gray-400">0895-4156-54813</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-gray-500 text-xs"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Cart & Checkout Bottom Sheet -->
+    <div id="cart-sheet" class="sheet-hidden fixed inset-0 z-50 flex items-end justify-center">
+        <div onclick="closeSheet('cart-sheet')" class="sheet-overlay fixed inset-0 bg-black/80 backdrop-blur-sm"></div>
+        <div class="sheet-content relative w-full max-w-xl bg-obsidian-900 rounded-t-3xl gold-border border-b-0 p-5 max-h-[92vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-gold-500/40 rounded-full mx-auto mb-4"></div>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-bold gold-gradient-text">Keranjang & Checkout</h3>
+                <div class="flex items-center gap-3">
+                    <button onclick="clearCart()" class="text-xs text-red-400 hover:underline">Kosongkan</button>
+                    <button onclick="closeSheet('cart-sheet')" class="w-8 h-8 rounded-full bg-obsidian-800 gold-border text-gray-300 hover:text-gold-300 flex items-center justify-center" title="Tutup Keranjang">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="cart-items-list" class="space-y-3 mb-5"></div>
+
+            <div id="checkout-section" class="space-y-4 border-t border-gold-500/20 pt-4">
+                <!-- Delivery Option -->
+                <div>
+                    <label class="block text-xs font-semibold text-gold-300 mb-2">Opsi Pengiriman</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="setDeliveryMethod('pickup')" id="btn-pickup" class="p-3 rounded-xl text-xs font-semibold border transition">
+                            <i class="fa-solid fa-store mr-1"></i> Ambil di Tempat
+                        </button>
+                        <button type="button" onclick="setDeliveryMethod('delivery')" id="btn-delivery" class="p-3 rounded-xl text-xs font-semibold border transition">
+                            <i class="fa-solid fa-motorcycle mr-1"></i> Dikirim Kurir
+                        </button>
+                    </div>
+                    <div id="delivery-area-box" class="hidden mt-3 space-y-2">
+                        <p id="friday-warning" class="hidden text-xs p-2.5 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-300">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> Info: Hari Jum'at pengiriman libur. Pesanan dikirim hari berikutnya (08:00–17:00).
+                        </p>
+                        <div id="auto-area-status" class="text-xs p-2.5 rounded-xl bg-obsidian-950 border border-gold-500/25 text-gray-300">
+                            <i class="fa-solid fa-location-crosshairs text-gold-400 mr-1"></i> Area pengiriman akan dideteksi otomatis dari alamat pelanggan.
+                        </div>
+                        <p id="weight-warning" class="hidden text-xs text-red-400 font-medium"></p>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div>
+                    <label class="block text-xs font-semibold text-gold-300 mb-2">Metode Pembayaran</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="setPaymentMethod('COD')" id="btn-cod" class="p-3 rounded-xl text-xs font-semibold border transition">
+                            <i class="fa-solid fa-hand-holding-dollar mr-1"></i> COD (Bayar di Tempat)
+                        </button>
+                        <button type="button" onclick="setPaymentMethod('TRANSFER')" id="btn-transfer" class="p-3 rounded-xl text-xs font-semibold border transition">
+                            <i class="fa-solid fa-building-columns mr-1"></i> Transfer Blu BCA
+                        </button>
+                    </div>
+
+                    <!-- Bank Info & Upload Proof -->
+                    <div id="transfer-box" class="hidden mt-3 p-3.5 rounded-2xl bg-obsidian-950 gold-border space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] text-gray-400">Blu BCA / BCA Digital</p>
+                                <p class="text-base font-bold text-gold-300 tracking-wider">000982035459</p>
+                                <p class="text-xs text-white font-medium">a/n HAERUDIN</p>
+                            </div>
+                            <button type="button" onclick="copyText('000982035459', this)" class="px-3 py-1.5 rounded-lg bg-gold-500/20 text-gold-300 text-xs font-semibold hover:bg-gold-500/30 transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i> <span>Salin</span>
+                            </button>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-gray-300 mb-1.5">Upload Bukti Transfer (Galeri):</label>
+                            <input type="file" id="payment-proof-input" accept="image/*" onchange="handleProofUpload(event)" class="w-full text-xs text-gray-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gold-500 file:text-obsidian-950">
+                            <img id="proof-preview" class="hidden mt-2 w-28 h-28 object-cover rounded-xl border border-gold-500/40" alt="Preview Bukti">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Summary -->
+                <div class="p-3 rounded-xl bg-obsidian-800 gold-border flex items-center justify-between">
+                    <div class="text-xs">
+                        <p class="text-gray-400">Data Penerima:</p>
+                        <p id="checkout-customer-summary" class="text-white font-medium">Belum diisi</p>
+                    </div>
+                    <button type="button" onclick="openSheet('customer-sheet')" class="text-xs text-gold-400 font-semibold hover:underline">Ubah</button>
+                </div>
+
+                <!-- Totals -->
+                <div class="space-y-1.5 text-sm bg-obsidian-950 p-3.5 rounded-xl gold-border">
+                    <div class="flex justify-between text-gray-300">
+                        <span>Total Berat</span>
+                        <span id="cart-total-weight">0 kg</span>
+                    </div>
+                    <div class="flex justify-between text-gray-300">
+                        <span>Subtotal Produk</span>
+                        <span id="cart-subtotal">Rp0</span>
+                    </div>
+                    <div class="flex justify-between text-gray-300">
+                        <span>Ongkos Kirim</span>
+                        <span id="cart-shipping">Rp0</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-base pt-2 border-t border-gold-500/20">
+                        <span class="text-white">Total Bayar</span>
+                        <span id="cart-total" class="gold-gradient-text">Rp0</span>
+                    </div>
+                </div>
+
+                <button id="btn-confirm-order" type="button" onclick="handleMorphOrder(this, false)" class="morph-btn w-full py-3.5 rounded-xl gold-gradient-bg text-obsidian-950 font-bold text-sm hover:opacity-90 flex items-center justify-center gap-2 shadow-lg">
+                    <span class="morph-label flex items-center justify-center gap-2"><i class="fa-solid fa-circle-check text-base"></i> Konfirmasi Pesanan</span>
+                    <span class="morph-spinner"></span>
+                    <i class="fa-solid fa-check morph-check"></i>
+                </button>
+                <div class="p-3 rounded-xl bg-green-950/35 border border-green-500/30 space-y-2">
+                    <p class="text-[11px] text-green-200/90 text-center leading-relaxed">
+                        <i class="fa-solid fa-bolt text-gold-400 mr-1"></i>
+                        <strong>Saran Fast Respon:</strong> Untuk respons lebih cepat, sebaiknya konfirmasi pesanan Anda langsung ke WhatsApp.
+                    </p>
+                    <button id="btn-confirm-wa" type="button" onclick="handleMorphOrder(this, true)" class="morph-btn w-full py-3 rounded-xl bg-green-600 hover:bg-green-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md">
+                        <span class="morph-label flex items-center justify-center gap-2"><i class="fa-brands fa-whatsapp text-lg"></i> Konfirmasi ke WhatsApp</span>
+                        <span class="morph-spinner border-white/30 border-t-white"></span>
+                        <i class="fa-solid fa-check morph-check"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Customer Data Bottom Sheet -->
+    <div id="customer-sheet" class="sheet-hidden fixed inset-0 z-50 flex items-end justify-center">
+        <div onclick="closeSheet('customer-sheet')" class="sheet-overlay fixed inset-0 bg-black/80 backdrop-blur-sm"></div>
+        <div class="sheet-content relative w-full max-w-lg bg-obsidian-900 rounded-t-3xl gold-border border-b-0 p-5 max-h-[90vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-gold-500/40 rounded-full mx-auto mb-4"></div>
+            <h3 class="font-serif text-xl font-bold gold-gradient-text mb-1">Data Pelanggan</h3>
+            <p class="text-xs text-gray-400 mb-4">Tersimpan otomatis agar Anda tidak perlu mengisi ulang saat checkout.</p>
+
+            <form onsubmit="saveCustomerData(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">Nama Lengkap *</label>
+                    <input id="cust-name" type="text" required placeholder="Contoh: Siti Aminah" class="w-full p-3 rounded-xl bg-obsidian-800 gold-border text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">Nomor WhatsApp *</label>
+                    <input id="cust-wa" type="tel" required placeholder="Contoh: 081234567890" class="w-full p-3 rounded-xl bg-obsidian-800 gold-border text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">Alamat Lengkap *</label>
+                    <textarea id="cust-address" rows="2" required placeholder="Kp. / Desa / RT RW / Kecamatan" class="w-full p-3 rounded-xl bg-obsidian-800 gold-border text-sm text-white"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs text-gray-300 mb-1">Catatan Patokan (Opsional)</label>
+                    <input id="cust-note" type="text" placeholder="Contoh: Samping masjid / pagar hitam" class="w-full p-3 rounded-xl bg-obsidian-800 gold-border text-sm text-white">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl gold-gradient-bg text-obsidian-950 font-bold text-sm mt-2">
+                    <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Data Saya
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. Orders Status Bottom Sheet -->
+    <div id="orders-sheet" class="sheet-hidden fixed inset-0 z-50 flex items-end justify-center">
+        <div onclick="closeSheet('orders-sheet')" class="sheet-overlay fixed inset-0 bg-black/80 backdrop-blur-sm"></div>
+        <div class="sheet-content relative w-full max-w-xl bg-obsidian-900 rounded-t-3xl gold-border border-b-0 p-5 max-h-[88vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-gold-500/40 rounded-full mx-auto mb-4"></div>
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-bold gold-gradient-text">Status Pesanan Real-time</h3>
+                <button type="button" onclick="refreshOrders(this)" class="px-3 py-1.5 rounded-lg bg-obsidian-800 gold-border text-xs text-gold-300 hover:bg-obsidian-700 active:scale-95 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate"></i><span>Refresh</span>
+                </button>
+            </div>
+            <div id="orders-list" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- 6. Owner Panel Bottom Sheet -->
+    <div id="owner-sheet" class="sheet-hidden fixed inset-0 z-50 flex items-end justify-center">
+        <div onclick="closeSheet('owner-sheet')" class="sheet-overlay fixed inset-0 bg-black/85 backdrop-blur-sm"></div>
+        <div class="sheet-content relative w-full max-w-2xl bg-obsidian-900 rounded-t-3xl gold-border border-b-0 p-5 max-h-[92vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-gold-500/40 rounded-full mx-auto mb-4"></div>
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="font-serif text-xl font-bold gold-gradient-text"><i class="fa-solid fa-crown mr-1.5"></i>Owner Control Panel</h3>
+                    <p class="text-xs text-gray-400">Kelola Produk, Harga Ecer/Grosir, Stok & Pesanan</p>
+                </div>
+                <button onclick="logoutOwner()" class="px-3 py-1.5 rounded-lg bg-red-950/60 border border-red-500/40 text-red-300 text-xs">Keluar</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex gap-1.5 mb-4 bg-obsidian-950 p-1 rounded-xl gold-border">
+                <button onclick="switchOwnerTab('products')" id="tab-owner-products" class="flex-1 py-2 rounded-lg text-[11px] font-semibold gold-gradient-bg text-obsidian-950">Produk</button>
+                <button onclick="switchOwnerTab('categories')" id="tab-owner-categories" class="flex-1 py-2 rounded-lg text-[11px] font-semibold text-gray-400">Kategori</button>
+                <button onclick="switchOwnerTab('orders')" id="tab-owner-orders" class="flex-1 py-2 rounded-lg text-[11px] font-semibold text-gray-400">Pesanan</button>
+                <button onclick="switchOwnerTab('supabase')" id="tab-owner-supabase" class="flex-1 py-2 rounded-lg text-[11px] font-semibold text-gray-400">Supabase</button>
+            </div>
+
+            <!-- Tab: Products -->
+            <div id="owner-tab-products" class="space-y-4">
+                <form onsubmit="saveProductOwner(event)" class="p-4 rounded-2xl bg-obsidian-950 gold-border space-y-3">
+                    <h4 id="owner-form-title" class="text-sm font-semibold text-gold-300">Tambah Produk Baru</h4>
+                    <input type="hidden" id="prod-id">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="prod-name" type="text" required placeholder="Nama Produk" class="p-2.5 rounded-xl bg-obsidian-800 gold-border text-sm text-white">
+                        <select id="prod-category" class="p-2.5 rounded-xl bg-obsidian-800 gold-border text-sm text-white">
+                            <option value="">-- Pilih Kategori (Opsional) --</option>
+                        </select>
+                        <input id="prod-stock" type="number" required min="0" placeholder="Stok" class="p-2.5 rounded-xl bg-obsidian-800 gold-border text-sm text-white">
+                        <input id="prod-retail" type="number" required min="0" placeholder="Harga Ecer (Rp)" class="p-2.5 rounded-xl bg-obsidian-800 gold-border text-sm text-white">
+                        <input id="prod-wholesale" type="number" required min="0" placeholder="Harga Grosir (Rp)" class="p-2.5 rounded-xl bg-obsidian-800 gold-border text-sm text-white">
+                        <input id="prod-min-wholesale" type="number" required min="2" placeholder="Minimal Qty Grosir" class="p-2.5 rounded-xl bg-obsidian-800 gold-border text-sm text-white">
+                        <input id="prod-weight" type="number" step="0.1" required min="0.1" placeholder="Berat per pcs (kg)" class="p-2.5 rounded-xl bg-obsidian-800 gold-border text-sm text-white sm:col-span-2">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">Foto Produk (Langsung dari Galeri):</label>
+                        <input type="file" id="prod-image-file" accept="image/*" onchange="handleProductImageUpload(event)" class="w-full text-xs text-gray-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gold-500 file:text-obsidian-950">
+                        <img id="prod-image-preview" class="hidden mt-2 w-20 h-20 object-cover rounded-xl gold-border" alt="Preview">
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="submit" class="flex-1 py-2.5 rounded-xl gold-gradient-bg text-obsidian-950 font-bold text-xs">Simpan Produk</button>
+                        <button type="button" onclick="resetProductForm()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 text-gray-300 text-xs">Reset</button>
+                    </div>
+                </form>
+
+                <div id="owner-products-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Tab: Categories -->
+            <div id="owner-tab-categories" class="hidden space-y-4">
+                <form onsubmit="saveCategoryOwner(event)" class="p-4 rounded-2xl bg-obsidian-950 gold-border space-y-3">
+                    <h4 id="owner-cat-form-title" class="text-sm font-semibold text-gold-300">Tambah Kategori Baru</h4>
+                    <p class="text-[11px] text-gray-400">Kategori yang ditambahkan akan otomatis tampil di dalam Menu Toko Nia.</p>
+                    <input type="hidden" id="cat-id">
+                    <input id="cat-name" type="text" required placeholder="Nama Kategori (misal: Sembako, Snack)" class="w-full p-2.5 rounded-xl bg-obsidian-800 gold-border text-sm text-white">
+                    <div class="flex gap-2">
+                        <button type="submit" class="flex-1 py-2.5 rounded-xl gold-gradient-bg text-obsidian-950 font-bold text-xs">Simpan Kategori</button>
+                        <button type="button" onclick="resetCategoryForm()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 text-gray-300 text-xs">Reset</button>
+                    </div>
+                </form>
+                <div id="owner-categories-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Tab: Orders -->
+            <div id="owner-tab-orders" class="hidden space-y-3"></div>
+
+            <!-- Tab: Supabase Config -->
+            <div id="owner-tab-supabase" class="hidden space-y-3 p-4 rounded-2xl bg-obsidian-950 gold-border">
+                <p class="text-xs text-gray-300">Masukkan kredensial Supabase Anda agar produk & pesanan tersinkronisasi real-time antar perangkat:</p>
+                <input id="sb-url" type="text" placeholder="Supabase Project URL" class="w-full p-2.5 rounded-xl bg-obsidian-800 gold-border text-xs text-white">
+                <input id="sb-key" type="text" placeholder="Supabase Anon Public Key" class="w-full p-2.5 rounded-xl bg-obsidian-800 gold-border text-xs text-white">
+                <button onclick="saveSupabaseConfig()" class="w-full py-2.5 rounded-xl gold-gradient-bg text-obsidian-950 font-bold text-xs">Simpan & Hubungkan Supabase</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-[100] space-y-2 pointer-events-none"></div>
+
+    <!-- Smart Back-to-Top Button (muncul >30% scroll) -->
+    <button id="back-to-top-btn" type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Kembali ke atas" class="fixed bottom-24 right-4 z-30 w-11 h-11 rounded-full gold-gradient-bg text-obsidian-950 shadow-lg flex items-center justify-center opacity-0 pointer-events-none translate-y-3 transition-all duration-300 hover:scale-105 active:scale-95">
+        <i class="fa-solid fa-arrow-up text-sm font-bold"></i>
+    </button>
+
+    <!-- Owner PIN Modal -->
+    <div id="pin-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-xs bg-obsidian-900 rounded-2xl gold-border p-5 text-center space-y-4">
+            <div class="w-12 h-12 mx-auto rounded-full gold-gradient-bg text-obsidian-950 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <div>
+                <h4 class="font-serif text-lg font-bold text-white">Akses Owner</h4>
+                <p class="text-xs text-gray-400">Masukkan PIN Owner (Default: <span class="text-gold-300">1234</span>)</p>
+            </div>
+            <input id="owner-pin-input" type="password" inputmode="numeric" placeholder="••••" class="w-full text-center tracking-widest text-xl p-3 rounded-xl bg-obsidian-800 gold-border text-white">
+            <div class="flex gap-2">
+                <button onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-obsidian-800 text-gray-300 text-xs font-semibold">Batal</button>
+                <button onclick="verifyOwnerPin()" class="flex-1 py-2.5 rounded-xl gold-gradient-bg text-obsidian-950 text-xs font-bold">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Proof Preview Modal (for Owner) -->
+    <div id="proof-modal" onclick="closeProofModal()" class="hidden fixed inset-0 z-[80] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4">
+        <div onclick="event.stopPropagation()" class="relative max-w-md w-full bg-obsidian-900 rounded-2xl gold-border p-3 space-y-2">
+            <div class="flex items-center justify-between px-1">
+                <h4 class="text-xs font-semibold text-gold-300"><i class="fa-solid fa-receipt mr-1.5"></i>Bukti Transfer</h4>
+                <button type="button" onclick="closeProofModal()" class="w-7 h-7 rounded-full bg-obsidian-800 text-gray-300 hover:text-gold-300 flex items-center justify-center text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <img id="proof-modal-img" src="" alt="Bukti Transfer" class="w-full max-h-[75vh] object-contain rounded-xl bg-obsidian-950">
+        </div>
+    </div>
+
+    <script>
+        // ================= CONFIG & DEFAULT DATA =================
+        const STORE_WA = '62895415654813';
+        const DEFAULT_OWNER_PIN = '1234';
+        const FREE_SHIPPING_MIN = 50000;
+        const DEFAULT_SHIPPING_FEE = 10000;
+        const MAX_WEIGHT_KG = 25;
+        const ALLOWED_AREAS = ['maja', 'kopo', 'cikasungka', 'cikoya', 'cipining'];
+
+        const defaultCategories = [
+            { id: 'cat-sembako', name: 'Sembako' },
+            { id: 'cat-minuman', name: 'Minuman' },
+            { id: 'cat-snack', name: 'Snack' },
+            { id: 'cat-kebutuhan', name: 'Kebutuhan Rumah' }
+        ];
+
+        const defaultProducts = [
+            {
+                id: 'p1',
+                name: 'Beras Pandan Wangi 5kg',
+                category: 'cat-sembako',
+                stock: 20,
+                retail_price: 75000,
+                wholesale_price: 70000,
+                min_wholesale: 3,
+                weight_kg: 5,
+                image: 'https://placehold.co/400x400/16161B/D4AF37?text=Beras+5kg'
+            },
+            {
+                id: 'p2',
+                name: 'Minyak Goreng Premium 2L',
+                category: 'cat-sembako',
+                stock: 35,
+                retail_price: 36000,
+                wholesale_price: 33500,
+                min_wholesale: 6,
+                weight_kg: 2,
+                image: 'https://placehold.co/400x400/16161B/D4AF37?text=Minyak+2L'
+            },
+            {
+                id: 'p3',
+                name: 'Gula Pasir Kristal 1kg',
+                category: 'cat-sembako',
+                stock: 50,
+                retail_price: 18000,
+                wholesale_price: 16500,
+                min_wholesale: 5,
+                weight_kg: 1,
+                image: 'https://placehold.co/400x400/16161B/D4AF37?text=Gula+1kg'
+            },
+            {
+                id: 'p4',
+                name: 'Kopi Sachet Renteng (10 pcs)',
+                category: 'cat-minuman',
+                stock: 40,
+                retail_price: 15000,
+                wholesale_price: 13500,
+                min_wholesale: 5,
+                weight_kg: 0.3,
+                image: 'https://placehold.co/400x400/16161B/D4AF37?text=Kopi+Renteng'
+            }
+        ];
+
+        // ================= STATE =================
+        let categories = JSON.parse(localStorage.getItem('tn_categories')) || defaultCategories;
+        let products = JSON.parse(localStorage.getItem('tn_products')) || defaultProducts;
+        let cart = JSON.parse(localStorage.getItem('tn_cart')) || [];
+        let orders = JSON.parse(localStorage.getItem('tn_orders')) || [];
+        let customer = JSON.parse(localStorage.getItem('tn_customer')) || null;
+
+        let selectedCategory = 'ALL';
+        let deliveryMethod = 'delivery';
+        let paymentMethod = 'COD';
+        let paymentProofBase64 = '';
+        let uploadedProductImgBase64 = '';
+        let isOwnerLoggedIn = false;
+        let supabaseClient = null;
+        let secretTapCount = 0;
+        let secretTapTimer = null;
+
+        // ================= SECRET OWNER ACCESS (5x tap logo) =================
+        function handleSecretOwnerTap() {
+            secretTapCount++;
+            clearTimeout(secretTapTimer);
+            if (secretTapCount >= 5) {
+                secretTapCount = 0;
+                openOwnerAuth();
+            } else {
+                secretTapTimer = setTimeout(() => {
+                    secretTapCount = 0;
+                }, 1800);
+            }
+        }
+
+        // ================= AUTO DETECT DELIVERY AREA =================
+        function detectDeliveryArea(address) {
+            if (!address) return null;
+            const lower = address.toLowerCase();
+            const found = ALLOWED_AREAS.find(area => lower.includes(area));
+            return found ? found.charAt(0).toUpperCase() + found.slice(1) : null;
+        }
+
+        // ================= INIT APP =================
+        function initApp() {
+            initSupabaseFromStorage();
+            loadCustomerUI();
+            renderCategoriesUI();
+            renderProducts();
+            updateCartUI();
+            renderOrders();
+            checkFridayWarning();
+            setupPullToRefresh();
+            setupSheetSwipeClose();
+            setupBackToTop();
+            setupTopProgressBar();
+            setDeliveryMethod('delivery');
+            setPaymentMethod('COD');
+        }
+
+        function setupTopProgressBar() {
+            const bar = document.getElementById('top-progress-bar');
+            if (!bar) return;
+            const updateBar = () => {
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+                bar.style.width = `${progress}%`;
+            };
+            window.addEventListener('scroll', updateBar, { passive: true });
+            window.addEventListener('resize', updateBar, { passive: true });
+            updateBar();
+        }
+
+        function setupBackToTop() {
+            const btn = document.getElementById('back-to-top-btn');
+            if (!btn) return;
+            const toggleBtn = () => {
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const progress = docHeight > 0 ? window.scrollY / docHeight : 0;
+                const show = progress > 0.3;
+                btn.classList.toggle('opacity-0', !show);
+                btn.classList.toggle('pointer-events-none', !show);
+                btn.classList.toggle('translate-y-3', !show);
+                btn.classList.toggle('opacity-100', show);
+                btn.classList.toggle('translate-y-0', show);
+            };
+            window.addEventListener('scroll', toggleBtn, { passive: true });
+            toggleBtn();
+        }
+
+        function hasOpenSheet() {
+            return document.querySelectorAll('[id$="-sheet"]:not(.sheet-hidden)').length > 0;
+        }
+
+        function openSheet(id) {
+            const sheet = document.getElementById(id);
+            if (!sheet) return;
+            sheet.classList.remove('sheet-hidden');
+            document.body.classList.add('sheet-open');
+            const indicator = document.getElementById('ptr-indicator');
+            if (indicator) indicator.style.height = '0px';
+            if (id === 'menu-sheet') renderMenuCategories();
+            if (id === 'orders-sheet') renderOrders();
+            if (id === 'owner-sheet') renderOwnerPanel();
+        }
+
+        function closeSheet(id) {
+            const sheet = document.getElementById(id);
+            if (!sheet) return;
+            const content = sheet.querySelector('.sheet-content');
+            if (content) {
+                content.classList.remove('dragging');
+                content.style.transform = '';
+            }
+            sheet.classList.add('sheet-hidden');
+            if (!hasOpenSheet()) {
+                document.body.classList.remove('sheet-open');
+            }
+        }
+
+        function checkFridayWarning() {
+            const isFriday = new Date().getDay() === 5;
+            document.getElementById('friday-warning').classList.toggle('hidden', !isFriday);
+        }
+
+        // ================= SWIPE DOWN TO CLOSE BOTTOM SHEET =================
+        function setupSheetSwipeClose() {
+            document.querySelectorAll('[id$="-sheet"]').forEach((sheet) => {
+                const content = sheet.querySelector('.sheet-content');
+                if (!content) return;
+
+                let startY = 0;
+                let currentDiff = 0;
+                let canDrag = false;
+                let isDragging = false;
+
+                content.addEventListener('touchstart', (e) => {
+                    if (sheet.classList.contains('sheet-hidden')) return;
+                    startY = e.touches[0].clientY;
+                    currentDiff = 0;
+                    isDragging = false;
+                    // Hanya boleh mulai geser tutup jika scroll sheet sudah di paling atas
+                    canDrag = content.scrollTop <= 0;
+                }, { passive: true });
+
+                content.addEventListener('touchmove', (e) => {
+                    if (!canDrag || sheet.classList.contains('sheet-hidden')) return;
+                    // Jika selama disentuh user sudah men-scroll isi ke bawah, hentikan drag
+                    if (!isDragging && content.scrollTop > 0) {
+                        canDrag = false;
+                        return;
+                    }
+                    const diff = e.touches[0].clientY - startY;
+                    if (diff > 10) {
+                        isDragging = true;
+                        currentDiff = diff;
+                        content.classList.add('dragging');
+                        content.style.transform = `translateY(${diff}px)`;
+                        // Cegah browser memicu pull-to-refresh saat sedang menggeser tutup sheet
+                        e.preventDefault();
+                    } else if (diff < 0 && isDragging) {
+                        currentDiff = 0;
+                        content.style.transform = 'translateY(0px)';
+                    }
+                }, { passive: false });
+
+                const endDrag = () => {
+                    if (!isDragging) return;
+                    content.classList.remove('dragging');
+                    content.style.transform = '';
+                    if (currentDiff > 100) {
+                        closeSheet(sheet.id);
+                    }
+                    canDrag = false;
+                    isDragging = false;
+                    currentDiff = 0;
+                };
+
+                content.addEventListener('touchend', endDrag, { passive: true });
+                content.addEventListener('touchcancel', endDrag, { passive: true });
+            });
+        }
+
+        // ================= PULL TO REFRESH =================
+        function setupPullToRefresh() {
+            let startY = 0;
+            let pulling = false;
+            const indicator = document.getElementById('ptr-indicator');
+            const icon = document.getElementById('ptr-icon');
+            const text = document.getElementById('ptr-text');
+
+            const isBlocked = (target) => {
+                const pinModal = document.getElementById('pin-modal');
+                const pinOpen = pinModal && !pinModal.classList.contains('hidden');
+                return (
+                    hasOpenSheet() ||
+                    document.body.classList.contains('sheet-open') ||
+                    pinOpen ||
+                    (target && target.closest('.sheet-content, .sheet-overlay, #pin-modal'))
+                );
+            };
+
+            window.addEventListener('touchstart', (e) => {
+                if (isBlocked(e.target)) {
+                    pulling = false;
+                    return;
+                }
+                if (window.scrollY <= 0) {
+                    startY = e.touches[0].clientY;
+                    pulling = true;
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!pulling) return;
+                if (isBlocked(e.target) || window.scrollY > 0) {
+                    indicator.style.height = '0px';
+                    pulling = false;
+                    return;
+                }
+                const diff = e.touches[0].clientY - startY;
+                if (diff > 0 && diff < 120) {
+                    indicator.style.height = Math.min(diff * 0.6, 52) + 'px';
+                    if (diff > 70) {
+                        icon.style.transform = 'rotate(180deg)';
+                        text.textContent = 'Lepaskan untuk menyegarkan...';
+                    } else {
+                        icon.style.transform = 'rotate(0deg)';
+                        text.textContent = 'Tarik untuk menyegarkan...';
+                    }
+                }
+            }, { passive: true });
+
+            const finishPull = () => {
+                if (!pulling) return;
+                const h = parseInt(indicator.style.height || 0);
+                if (h >= 40 && !isBlocked(null)) {
+                    renderCategoriesUI();
+                    renderProducts();
+                    renderOrders();
+                    showToast('Katalog & pesanan diperbarui!', 'success');
+                }
+                indicator.style.height = '0px';
+                pulling = false;
+            };
+
+            window.addEventListener('touchend', finishPull, { passive: true });
+            window.addEventListener('touchcancel', () => {
+                indicator.style.height = '0px';
+                pulling = false;
+            }, { passive: true });
+        }
+
+        // ================= CATEGORIES =================
+        function getCategoryName(catId) {
+            const cat = categories.find(c => c.id === catId);
+            return cat ? cat.name : '';
+        }
+
+        function renderCategoriesUI() {
+            renderMenuCategories();
+            renderOwnerCategorySelect();
+            renderOwnerCategoriesList();
+        }
+
+        function renderMenuCategories() {
+            const container = document.getElementById('catalog-categories-bar');
+            if (!container) return;
+
+            const allActive = selectedCategory === 'ALL';
+            let html = `
+                <button type="button" onclick="selectCategoryFromMenu('ALL')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-semibold transition ${allActive ? 'gold-gradient-bg text-obsidian-950 border-gold-400' : 'bg-obsidian-900 text-gray-200 border-gold-500/25 hover:bg-obsidian-800'}">
+                    <i class="fa-solid fa-border-all text-[11px]"></i>
+                    <span>Semua</span>
+                    <span class="text-[10px] opacity-80">(${products.length})</span>
+                </button>
+            `;
+
+            html += categories.map(cat => {
+                const count = products.filter(p => p.category === cat.id).length;
+                const active = selectedCategory === cat.id;
+                return `
+                    <button type="button" onclick="selectCategoryFromMenu('${cat.id}')" class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-semibold transition ${active ? 'gold-gradient-bg text-obsidian-950 border-gold-400' : 'bg-obsidian-900 text-gray-200 border-gold-500/25 hover:bg-obsidian-800'}">
+                        <i class="fa-solid fa-tag text-[10px] ${active ? 'text-obsidian-950' : 'text-gold-400'}"></i>
+                        <span>${cat.name}</span>
+                        <span class="text-[10px] opacity-80">(${count})</span>
+                    </button>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+        }
+
+        function selectCategoryFromMenu(catId) {
+            selectedCategory = catId;
+            renderCategoriesUI();
+            renderProducts();
+            closeSheet('menu-sheet');
+            const sec = document.getElementById('catalog-section');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function clearCategoryFilter() {
+            selectedCategory = 'ALL';
+            renderCategoriesUI();
+            renderProducts();
+        }
+
+        // ================= PRODUCTS =================
+        function renderProducts() {
+            const q = (document.getElementById('search-input').value || '').toLowerCase();
+            const filtered = products.filter(p => {
+                const matchName = p.name.toLowerCase().includes(q);
+                const matchCat = selectedCategory === 'ALL' || p.category === selectedCategory;
+                return matchName && matchCat;
+            });
+
+            // Tampilkan badge filter kategori aktif
+            const filterBar = document.getElementById('active-category-bar');
+            const filterLabel = document.getElementById('active-category-label');
+            if (selectedCategory !== 'ALL') {
+                const catName = getCategoryName(selectedCategory);
+                if (catName) {
+                    filterLabel.textContent = catName;
+                    filterBar.classList.remove('hidden');
+                } else {
+                    selectedCategory = 'ALL';
+                    filterBar.classList.add('hidden');
+                }
+            } else {
+                filterBar.classList.add('hidden');
+            }
+
+            document.getElementById('product-count').textContent = `${filtered.length} Produk`;
+
+            const grid = document.getElementById('product-grid');
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500 text-sm">Produk tidak ditemukan.</div>`;
+                return;
+            }
+            grid.innerHTML = filtered.map((p, idx) => {
+                const catName = getCategoryName(p.category);
+                const delay = Math.min(idx * 0.05, 0.4);
+                return `
+                <article style="animation-delay: ${delay}s" class="fade-up group rounded-2xl bg-obsidian-900 gold-border overflow-hidden flex flex-col justify-between hover:border-gold-400/70 transition">
+                    <div class="relative aspect-square bg-obsidian-950 overflow-hidden">
+                        <img id="img-${p.id}" src="${p.image}" alt="${p.name}" onerror="this.src='https://placehold.co/400x400/16161B/D4AF37?text=Toko+Nia'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-obsidian-950/85 border border-gold-500/30 ${p.stock > 0 ? 'text-gold-300' : 'text-red-400'}">
+                            Stok: ${p.stock}
+                        </span>
+                    </div>
+                    <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                        <div>
+                            ${catName ? `<span class="inline-block text-[9px] uppercase tracking-wider text-gold-400/90 font-semibold mb-0.5">${catName}</span>` : ''}
+                            <h4 class="text-xs sm:text-sm font-semibold text-white line-clamp-2">${p.name}</h4>
+                            <p class="mt-1 text-sm font-bold text-gold-400">${formatRp(p.retail_price)}</p>
+                            <p class="text-[10px] text-emerald-400">Grosir: ${formatRp(p.wholesale_price)} (min ${p.min_wholesale})</p>
+                        </div>
+                        <button onclick="addToCart('${p.id}', 1, event)" ${p.stock <= 0 ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition ${p.stock > 0 ? 'gold-gradient-bg text-obsidian-950 hover:opacity-90' : 'bg-obsidian-800 text-gray-500 cursor-not-allowed'}">
+                            <i class="fa-solid fa-cart-plus"></i> ${p.stock > 0 ? 'Tambah' : 'Habis'}
+                        </button>
+                    </div>
+                </article>
+            `;
+            }).join('');
+        }
+
+        // ================= SLOW FLY TO CART ANIMATION =================
+        function triggerFlyToCart(imgSrc, startEl) {
+            const target = document.getElementById('nav-cart-btn');
+            if (!target || !startEl) return;
+            const startRect = startEl.getBoundingClientRect();
+            const targetRect = target.getBoundingClientRect();
+
+            const fly = document.createElement('img');
+            fly.src = imgSrc;
+            fly.className = 'flying-item';
+            fly.style.width = '64px';
+            fly.style.height = '64px';
+            fly.style.left = (startRect.left + startRect.width / 2 - 32) + 'px';
+            fly.style.top = (startRect.top + startRect.height / 2 - 32) + 'px';
+            document.body.appendChild(fly);
+
+            requestAnimationFrame(() => {
+                fly.style.left = (targetRect.left + targetRect.width / 2 - 10) + 'px';
+                fly.style.top = (targetRect.top + targetRect.height / 2 - 10) + 'px';
+                fly.style.width = '20px';
+                fly.style.height = '20px';
+                fly.style.opacity = '0.2';
+                fly.style.transform = 'scale(0.5)';
+            });
+
+            setTimeout(() => {
+                fly.remove();
+                target.classList.add('scale-110');
+                setTimeout(() => target.classList.remove('scale-110'), 250);
+            }, 2250);
+        }
+
+        // ================= CART LOGIC =================
+        function addToCart(productId, qty = 1, evt = null) {
+            const p = products.find(x => x.id === productId);
+            if (!p || p.stock <= 0) return;
+
+            const existing = cart.find(i => i.productId === productId);
+            const newQty = (existing ? existing.qty : 0) + qty;
+            if (newQty > p.stock) {
+                showToast(`Stok tidak cukup! Maksimal ${p.stock}.`, 'error');
+                return;
+            }
+            if (existing) existing.qty = newQty;
+            else cart.push({ productId, qty });
+
+            localStorage.setItem('tn_cart', JSON.stringify(cart));
+            const imgEl = document.getElementById(`img-${productId}`) || (evt ? evt.currentTarget : null);
+            triggerFlyToCart(p.image, imgEl);
+            updateCartUI();
+            showToast(`${p.name} masuk keranjang!`, 'success');
+        }
+
+        function changeCartQty(productId, delta) {
+            const idx = cart.findIndex(i => i.productId === productId);
+            if (idx === -1) return;
+            const p = products.find(x => x.id === productId);
+            const next = cart[idx].qty + delta;
+            if (next <= 0) cart.splice(idx, 1);
+            else if (p && next <= p.stock) cart[idx].qty = next;
+            else return showToast('Melebihi stok tersedia', 'error');
+
+            localStorage.setItem('tn_cart', JSON.stringify(cart));
+            updateCartUI();
+        }
+
+        function setCartQtyManual(productId, rawValue) {
+            const idx = cart.findIndex(i => i.productId === productId);
+            if (idx === -1) return;
+            const p = products.find(x => x.id === productId);
+            const qty = parseInt(rawValue, 10);
+            if (isNaN(qty) || qty < 1) {
+                cart[idx].qty = 1;
+                showToast('Jumlah minimal adalah 1', 'info');
+            } else if (p && qty > p.stock) {
+                cart[idx].qty = p.stock;
+                showToast(`Stok tidak cukup! Maksimal ${p.stock}.`, 'error');
+            } else {
+                cart[idx].qty = qty;
+            }
+            localStorage.setItem('tn_cart', JSON.stringify(cart));
+            updateCartUI();
+        }
+
+        function removeFromCart(productId) {
+            const p = products.find(x => x.id === productId);
+            cart = cart.filter(i => i.productId !== productId);
+            localStorage.setItem('tn_cart', JSON.stringify(cart));
+            updateCartUI();
+            showToast(p ? `${p.name} dihapus dari keranjang` : 'Produk dihapus dari keranjang', 'info');
+        }
+
+        function clearCart() {
+            cart = [];
+            localStorage.setItem('tn_cart', JSON.stringify(cart));
+            updateCartUI();
+        }
+
+        function getUnitPrice(product, qty) {
+            return qty >= product.min_wholesale ? product.wholesale_price : product.retail_price;
+        }
+
+        function setDeliveryMethod(method) {
+            deliveryMethod = method;
+            const bp = document.getElementById('btn-pickup');
+            const bd = document.getElementById('btn-delivery');
+            const activeClass = 'p-3 rounded-xl text-xs font-bold border gold-gradient-bg text-obsidian-950 border-gold-400';
+            const idleClass = 'p-3 rounded-xl text-xs font-semibold border bg-obsidian-800 text-gray-300 border-gold-500/20';
+            bp.className = method === 'pickup' ? activeClass : idleClass;
+            bd.className = method === 'delivery' ? activeClass : idleClass;
+            document.getElementById('delivery-area-box').classList.toggle('hidden', method !== 'delivery');
+            updateCartUI();
+        }
+
+        function setPaymentMethod(method) {
+            paymentMethod = method;
+            const bc = document.getElementById('btn-cod');
+            const bt = document.getElementById('btn-transfer');
+            const activeClass = 'p-3 rounded-xl text-xs font-bold border gold-gradient-bg text-obsidian-950 border-gold-400';
+            const idleClass = 'p-3 rounded-xl text-xs font-semibold border bg-obsidian-800 text-gray-300 border-gold-500/20';
+            bc.className = method === 'COD' ? activeClass : idleClass;
+            bt.className = method === 'TRANSFER' ? activeClass : idleClass;
+            document.getElementById('transfer-box').classList.toggle('hidden', method !== 'TRANSFER');
+        }
+
+        function handleProofUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                paymentProofBase64 = e.target.result;
+                const img = document.getElementById('proof-preview');
+                img.src = paymentProofBase64;
+                img.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateCartUI() {
+            // Bersihkan item keranjang yang produknya sudah dihapus owner
+            const validCart = cart.filter(i => products.some(p => p.id === i.productId));
+            if (validCart.length !== cart.length) {
+                cart = validCart;
+                localStorage.setItem('tn_cart', JSON.stringify(cart));
+            }
+            // Hitung per jenis produk (bukan per total kuantitas)
+            const totalProducts = cart.length;
+            const navBadge = document.getElementById('nav-cart-badge');
+            if (navBadge) navBadge.textContent = totalProducts;
+
+            const listEl = document.getElementById('cart-items-list');
+            const checkoutSec = document.getElementById('checkout-section');
+
+            if (!cart.length) {
+                listEl.innerHTML = `<div class="text-center py-8 text-gray-500 text-sm">Keranjang masih kosong.</div>`;
+                checkoutSec.classList.add('hidden');
+                return;
+            }
+            checkoutSec.classList.remove('hidden');
+
+            let subtotal = 0;
+            let totalWeight = 0;
+
+            listEl.innerHTML = cart.map(item => {
+                const p = products.find(x => x.id === item.productId);
+                if (!p) return '';
+                const unitPrice = getUnitPrice(p, item.qty);
+                const isWholesale = item.qty >= p.min_wholesale;
+                subtotal += unitPrice * item.qty;
+                totalWeight += (p.weight_kg || 0) * item.qty;
+
+                return `
+                    <div class="p-3 rounded-2xl bg-obsidian-800 gold-border space-y-2.5">
+                        <div class="flex items-start gap-3">
+                            <img src="${p.image}" alt="${p.name}" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-obsidian-950 gold-border">
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-semibold text-white leading-snug line-clamp-2">${p.name}</p>
+                                <p class="text-xs font-bold text-gold-400 mt-1">${formatRp(unitPrice)} ${isWholesale ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/30 text-[9px]">GROSIR</span>' : ''}</p>
+                                <p class="text-[11px] text-gray-400 mt-0.5">Subtotal: <span class="text-white font-semibold">${formatRp(unitPrice * item.qty)}</span></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-gold-500/15">
+                            <span class="text-[11px] text-gray-400">Jumlah (Stok: ${p.stock})</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="changeCartQty('${p.id}', -1)" class="w-8 h-8 rounded-lg bg-obsidian-950 gold-border text-gold-300 font-bold hover:bg-obsidian-700 transition">-</button>
+                                <input type="number" inputmode="numeric" min="1" max="${p.stock}" value="${item.qty}" onchange="setCartQtyManual('${p.id}', this.value)" oncontextmenu="return false;" onfocus="const v=this.value; this.value=''; this.value=v;" aria-label="Jumlah ${p.name}" class="w-12 h-8 text-center text-xs font-bold text-white bg-obsidian-950 gold-border rounded-lg focus:outline-none focus:border-gold-400">
+                                <button type="button" onclick="changeCartQty('${p.id}', 1)" class="w-8 h-8 rounded-lg bg-obsidian-950 gold-border text-gold-300 font-bold hover:bg-obsidian-700 transition">+</button>
+                                <button type="button" onclick="removeFromCart('${p.id}')" class="w-8 h-8 ml-1 rounded-lg bg-red-950/60 border border-red-500/30 text-red-400 hover:bg-red-900/60 flex items-center justify-center transition" title="Hapus produk">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const weightWarning = document.getElementById('weight-warning');
+            if (deliveryMethod === 'delivery' && totalWeight > MAX_WEIGHT_KG) {
+                weightWarning.textContent = `Berat melebihi batas pengiriman 25kg (${totalWeight.toFixed(1)} kg). Kurangi produk atau pilih Ambil di Tempat.`;
+                weightWarning.classList.remove('hidden');
+            } else {
+                weightWarning.classList.add('hidden');
+            }
+
+            // Deteksi otomatis area pengiriman dari alamat pelanggan
+            const autoAreaEl = document.getElementById('auto-area-status');
+            if (autoAreaEl && deliveryMethod === 'delivery') {
+                if (!customer || !customer.address) {
+                    autoAreaEl.className = 'text-xs p-2.5 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-300';
+                    autoAreaEl.innerHTML = `<i class="fa-solid fa-circle-info mr-1"></i> Isi data alamat pelanggan terlebih dahulu untuk deteksi otomatis area pengiriman.`;
+                } else {
+                    const detected = detectDeliveryArea(customer.address);
+                    if (detected) {
+                        autoAreaEl.className = 'text-xs p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-300';
+                        autoAreaEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Area terdeteksi otomatis: <strong>${detected}</strong> (Masuk jangkauan pengiriman).`;
+                    } else {
+                        autoAreaEl.className = 'text-xs p-2.5 rounded-xl bg-red-950/60 border border-red-500/40 text-red-300';
+                        autoAreaEl.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> <strong>Alamat di luar jangkauan!</strong> Pengiriman hanya melayani area Maja, Kopo, Cikasungka, Cikoya & Cipining. Silakan pilih Ambil di Tempat.`;
+                    }
+                }
+            }
+
+            let shipping = 0;
+            let shippingLabel = 'Rp0';
+            if (deliveryMethod === 'delivery') {
+                if (subtotal >= FREE_SHIPPING_MIN) {
+                    shipping = 0;
+                    shippingLabel = 'GRATIS';
+                } else {
+                    shipping = 0;
+                    shippingLabel = 'Menyesuaikan';
+                }
+            }
+
+            document.getElementById('cart-total-weight').textContent = `${totalWeight.toFixed(1)} kg`;
+            document.getElementById('cart-subtotal').textContent = formatRp(subtotal);
+            document.getElementById('cart-shipping').textContent = shippingLabel;
+            document.getElementById('cart-total').textContent = shippingLabel === 'Menyesuaikan'
+                ? `${formatRp(subtotal)} + Ongkir`
+                : formatRp(subtotal + shipping);
+        }
+
+        // ================= CUSTOMER DATA =================
+        function loadCustomerUI() {
+            const summary = document.getElementById('checkout-customer-summary');
+            const heroBtn = document.getElementById('hero-user-btn-text');
+            if (customer) {
+                document.getElementById('cust-name').value = customer.name;
+                document.getElementById('cust-wa').value = customer.wa;
+                document.getElementById('cust-address').value = customer.address;
+                document.getElementById('cust-note').value = customer.note || '';
+                summary.textContent = `${customer.name} (${customer.wa})`;
+                if (heroBtn) heroBtn.textContent = customer.name.split(' ')[0];
+            }
+        }
+
+        function saveCustomerData(e) {
+            e.preventDefault();
+            customer = {
+                name: document.getElementById('cust-name').value.trim(),
+                wa: document.getElementById('cust-wa').value.trim(),
+                address: document.getElementById('cust-address').value.trim(),
+                note: document.getElementById('cust-note').value.trim()
+            };
+            localStorage.setItem('tn_customer', JSON.stringify(customer));
+            loadCustomerUI();
+            closeSheet('customer-sheet');
+            showToast('Data pelanggan tersimpan!', 'success');
+        }
+
+        // ================= SUBMIT ORDER =================
+        function submitOrder(openWA = false) {
+            if (!cart.length) return showToast('Keranjang masih kosong', 'error');
+            if (!customer) {
+                showToast('Lengkapi data pelanggan terlebih dahulu', 'error');
+                return openSheet('customer-sheet');
+            }
+
+            const totalWeight = cart.reduce((s, i) => {
+                const p = products.find(x => x.id === i.productId);
+                return s + ((p ? p.weight_kg : 0) * i.qty);
+            }, 0);
+
+            let area = 'Ambil di Tempat';
+            if (deliveryMethod === 'delivery') {
+                const detectedArea = detectDeliveryArea(customer.address);
+                if (!detectedArea) {
+                    return showToast('Area di luar jangkauan pengiriman! Hanya melayani Maja, Kopo, Cikasungka, Cikoya & Cipining.', 'error');
+                }
+                area = detectedArea;
+                if (totalWeight > MAX_WEIGHT_KG) return showToast('Berat melebihi 25kg!', 'error');
+            }
+
+            if (paymentMethod === 'TRANSFER' && !paymentProofBase64) {
+                return showToast('Silakan upload bukti transfer Blu BCA terlebih dahulu', 'error');
+            }
+
+            const itemsDetail = cart.map(i => {
+                const p = products.find(x => x.id === i.productId);
+                const price = getUnitPrice(p, i.qty);
+                // Reduce stock locally
+                p.stock = Math.max(0, p.stock - i.qty);
+                return { name: p.name, qty: i.qty, price, subtotal: price * i.qty };
+            });
+
+            const subtotal = itemsDetail.reduce((s, i) => s + i.subtotal, 0);
+            const isCustomShipping = deliveryMethod === 'delivery' && subtotal < FREE_SHIPPING_MIN;
+            const shipping = 0;
+            const shippingText = deliveryMethod === 'pickup' ? 'Rp0 (Ambil di Tempat)' : (isCustomShipping ? 'Menyesuaikan' : 'GRATIS');
+            const total = subtotal + shipping;
+
+            const newOrder = {
+                id: 'TN-' + Date.now().toString().slice(-6),
+                date: new Date().toLocaleString('id-ID'),
+                customer,
+                items: itemsDetail,
+                deliveryMethod,
+                area,
+                paymentMethod,
+                proof: paymentProofBase64,
+                totalWeight,
+                shipping,
+                shippingText,
+                total,
+                status: 'Dikemas'
+            };
+
+            orders.unshift(newOrder);
+            localStorage.setItem('tn_orders', JSON.stringify(orders));
+            localStorage.setItem('tn_products', JSON.stringify(products));
+
+            // Prepare WhatsApp message
+            const itemLines = itemsDetail.map(i => `- ${i.name} (${i.qty}x) = ${formatRp(i.subtotal)}`).join('\n');
+            const totalLine = isCustomShipping ? `${formatRp(total)} (+ Ongkir menyesuaikan)` : formatRp(total);
+            const waText = `Halo Toko Nia, saya mau konfirmasi pesanan:\n\n*ID:* ${newOrder.id}\n*Nama:* ${customer.name}\n*WA:* ${customer.wa}\n*Alamat:* ${customer.address}${customer.note ? ' (Patokan: '+customer.note+')' : ''}\n*Pengiriman:* ${deliveryMethod === 'pickup' ? 'Ambil di Tempat' : 'Kirim ke ' + area}\n*Ongkir:* ${shippingText}\n*Pembayaran:* ${paymentMethod}\n\n*Pesanan:*\n${itemLines}\n\n*Total Bayar:* ${totalLine}\n\nTerima kasih!`;
+
+            clearCart();
+            paymentProofBase64 = '';
+            document.getElementById('proof-preview').classList.add('hidden');
+            renderProducts();
+            renderOrders();
+            closeSheet('cart-sheet');
+
+            if (openWA) {
+                showToast('Pesanan dibuat! Membuka WhatsApp...', 'success');
+                window.open(`https://wa.me/${STORE_WA}?text=${encodeURIComponent(waText)}`, '_blank');
+            } else {
+                showToast(`Pesanan ${newOrder.id} berhasil! Cek menu Status Pesanan.`, 'success');
+            }
+        }
+
+        function confirmOrderToWhatsApp() {
+            if (!cart.length) return showToast('Keranjang masih kosong', 'error');
+            if (!customer) {
+                showToast('Lengkapi data pelanggan terlebih dahulu', 'error');
+                return openSheet('customer-sheet');
+            }
+            submitOrder(true);
+        }
+
+        // ================= MORPHING LOADING BUTTON =================
+        function handleMorphOrder(btnEl, openWA = false) {
+            if (!btnEl || btnEl.classList.contains('is-loading') || btnEl.classList.contains('is-success')) return;
+
+            // Validasi cepat sebelum animasi morphing berjalan
+            if (!cart.length) return showToast('Keranjang masih kosong', 'error');
+            if (!customer) {
+                showToast('Lengkapi data pelanggan terlebih dahulu', 'error');
+                return openSheet('customer-sheet');
+            }
+
+            btnEl.classList.add('is-loading');
+
+            setTimeout(() => {
+                btnEl.classList.remove('is-loading');
+                btnEl.classList.add('is-success');
+
+                setTimeout(() => {
+                    submitOrder(openWA);
+                    setTimeout(() => {
+                        btnEl.classList.remove('is-success');
+                    }, 350);
+                }, 450);
+            }, 900);
+        }
+
+        // ================= ORDERS STATUS =================
+        function refreshOrders(btnEl = null) {
+            const icon = btnEl ? btnEl.querySelector('i') : null;
+            if (icon) icon.classList.add('fa-spin');
+
+            try {
+                orders = JSON.parse(localStorage.getItem('tn_orders')) || orders;
+            } catch (err) {
+                // Keep existing in-memory orders if storage fails
+            }
+
+            renderOrders();
+
+            setTimeout(() => {
+                if (icon) icon.classList.remove('fa-spin');
+                showToast('Status pesanan diperbarui!', 'success');
+            }, 350);
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('orders-list');
+            const activeDot = document.getElementById('active-order-dot');
+            activeDot.classList.toggle('hidden', !orders.some(o => o.status !== 'Selesai'));
+
+            if (!orders.length) {
+                container.innerHTML = `<div class="text-center py-8 text-gray-500 text-sm">Belum ada riwayat pesanan.</div>`;
+                return;
+            }
+
+            container.innerHTML = orders.map(o => {
+                const badgeColor = o.status === 'Selesai'
+                    ? 'bg-emerald-950 text-emerald-300 border-emerald-500/40'
+                    : o.status === 'Dikirim'
+                    ? 'bg-blue-950 text-blue-300 border-blue-500/40'
+                    : 'bg-amber-950 text-amber-300 border-amber-500/40';
+                return `
+                    <div class="p-3.5 rounded-2xl bg-obsidian-950 gold-border space-y-2">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-xs font-bold text-gold-300">${o.id}</p>
+                                <p class="text-[10px] text-gray-400">${o.date}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${badgeColor}">${o.status}</span>
+                        </div>
+                        <div class="text-xs text-gray-300 space-y-0.5">
+                            ${o.items.map(i => `<p>• ${i.name} (${i.qty}x)</p>`).join('')}
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-gold-500/15 text-xs">
+                            <span class="text-gray-400">${o.paymentMethod} • ${o.area}</span>
+                            <span class="font-bold text-gold-400">${formatRp(o.total)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ================= OWNER PANEL =================
+        function openOwnerAuth() {
+            if (isOwnerLoggedIn) return openSheet('owner-sheet');
+            document.getElementById('owner-pin-input').value = '';
+            document.getElementById('pin-modal').classList.remove('hidden');
+        }
+        function closePinModal() {
+            document.getElementById('pin-modal').classList.add('hidden');
+        }
+        function verifyOwnerPin() {
+            const pin = document.getElementById('owner-pin-input').value;
+            if (pin === DEFAULT_OWNER_PIN) {
+                isOwnerLoggedIn = true;
+                closePinModal();
+                openSheet('owner-sheet');
+            } else {
+                showToast('PIN Owner salah!', 'error');
+            }
+        }
+        function logoutOwner() {
+            isOwnerLoggedIn = false;
+            closeSheet('owner-sheet');
+        }
+
+        function switchOwnerTab(tab) {
+            ['products', 'categories', 'orders', 'supabase'].forEach(t => {
+                document.getElementById(`owner-tab-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-owner-${t}`);
+                btn.className = t === tab
+                    ? 'flex-1 py-2 rounded-lg text-[11px] font-semibold gold-gradient-bg text-obsidian-950'
+                    : 'flex-1 py-2 rounded-lg text-[11px] font-semibold text-gray-400';
+            });
+            if (tab === 'categories') renderOwnerCategoriesList();
+            if (tab === 'orders') renderOwnerOrders();
+        }
+
+        // ================= OWNER CATEGORIES CRUD =================
+        function renderOwnerCategorySelect() {
+            const select = document.getElementById('prod-category');
+            if (!select) return;
+            const currentVal = select.value;
+            select.innerHTML = `<option value="">-- Pilih Kategori (Opsional) --</option>` +
+                categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            if (categories.some(c => c.id === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function saveCategoryOwner(e) {
+            e.preventDefault();
+            const id = document.getElementById('cat-id').value;
+            const name = document.getElementById('cat-name').value.trim();
+            if (!name) return;
+
+            if (id) {
+                const idx = categories.findIndex(c => c.id === id);
+                if (idx !== -1) categories[idx].name = name;
+            } else {
+                const exists = categories.some(c => c.name.toLowerCase() === name.toLowerCase());
+                if (exists) return showToast('Nama kategori sudah ada!', 'error');
+                categories.push({ id: 'cat-' + Date.now(), name });
+            }
+
+            localStorage.setItem('tn_categories', JSON.stringify(categories));
+            resetCategoryForm();
+            renderCategoriesUI();
+            renderProducts();
+            renderOwnerPanel();
+            showToast('Kategori berhasil disimpan ke Menu!', 'success');
+        }
+
+        function editCategoryOwner(id) {
+            const cat = categories.find(c => c.id === id);
+            if (!cat) return;
+            document.getElementById('owner-cat-form-title').textContent = 'Edit Kategori';
+            document.getElementById('cat-id').value = cat.id;
+            document.getElementById('cat-name').value = cat.name;
+        }
+
+        function deleteCategoryOwner(id) {
+            categories = categories.filter(c => c.id !== id);
+            products.forEach(p => {
+                if (p.category === id) p.category = '';
+            });
+            if (selectedCategory === id) selectedCategory = 'ALL';
+            localStorage.setItem('tn_categories', JSON.stringify(categories));
+            localStorage.setItem('tn_products', JSON.stringify(products));
+            renderCategoriesUI();
+            renderProducts();
+            renderOwnerPanel();
+            showToast('Kategori dihapus', 'info');
+        }
+
+        function resetCategoryForm() {
+            document.getElementById('owner-cat-form-title').textContent = 'Tambah Kategori Baru';
+            document.getElementById('cat-id').value = '';
+            document.getElementById('cat-name').value = '';
+        }
+
+        function renderOwnerCategoriesList() {
+            const box = document.getElementById('owner-categories-list');
+            if (!box) return;
+            if (!categories.length) {
+                box.innerHTML = `<p class="text-xs text-gray-500 text-center py-4">Belum ada kategori. Tambahkan kategori di atas.</p>`;
+                return;
+            }
+            box.innerHTML = categories.map(c => {
+                const count = products.filter(p => p.category === c.id).length;
+                return `
+                    <div class="flex items-center gap-3 p-2.5 rounded-xl bg-obsidian-950 gold-border">
+                        <div class="w-9 h-9 rounded-lg bg-gold-500/15 text-gold-400 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-tag"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-xs font-semibold text-white truncate">${c.name}</p>
+                            <p class="text-[10px] text-gray-400">${count} produk</p>
+                        </div>
+                        <button onclick="editCategoryOwner('${c.id}')" class="p-2 text-gold-300 text-xs" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button onclick="deleteCategoryOwner('${c.id}')" class="p-2 text-red-400 text-xs" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleProductImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                uploadedProductImgBase64 = ev.target.result;
+                const prev = document.getElementById('prod-image-preview');
+                prev.src = uploadedProductImgBase64;
+                prev.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveProductOwner(e) {
+            e.preventDefault();
+            const id = document.getElementById('prod-id').value;
+            const data = {
+                id: id || 'p' + Date.now(),
+                name: document.getElementById('prod-name').value.trim(),
+                category: document.getElementById('prod-category').value,
+                stock: parseInt(document.getElementById('prod-stock').value),
+                retail_price: parseInt(document.getElementById('prod-retail').value),
+                wholesale_price: parseInt(document.getElementById('prod-wholesale').value),
+                min_wholesale: parseInt(document.getElementById('prod-min-wholesale').value),
+                weight_kg: parseFloat(document.getElementById('prod-weight').value),
+                image: uploadedProductImgBase64 || 'https://placehold.co/400x400/16161B/D4AF37?text=Toko+Nia'
+            };
+
+            if (id) {
+                const idx = products.findIndex(p => p.id === id);
+                if (idx !== -1) {
+                    if (!uploadedProductImgBase64) data.image = products[idx].image;
+                    products[idx] = data;
+                }
+            } else {
+                products.unshift(data);
+            }
+            localStorage.setItem('tn_products', JSON.stringify(products));
+            resetProductForm();
+            renderCategoriesUI();
+            renderProducts();
+            renderOwnerPanel();
+            showToast('Produk berhasil disimpan!', 'success');
+        }
+
+        function editProductOwner(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            renderOwnerCategorySelect();
+            document.getElementById('owner-form-title').textContent = 'Edit Produk';
+            document.getElementById('prod-id').value = p.id;
+            document.getElementById('prod-name').value = p.name;
+            document.getElementById('prod-category').value = p.category || '';
+            document.getElementById('prod-stock').value = p.stock;
+            document.getElementById('prod-retail').value = p.retail_price;
+            document.getElementById('prod-wholesale').value = p.wholesale_price;
+            document.getElementById('prod-min-wholesale').value = p.min_wholesale;
+            document.getElementById('prod-weight').value = p.weight_kg;
+            uploadedProductImgBase64 = '';
+            const prev = document.getElementById('prod-image-preview');
+            prev.src = p.image;
+            prev.classList.remove('hidden');
+        }
+
+        function deleteProductOwner(id) {
+            products = products.filter(p => p.id !== id);
+            localStorage.setItem('tn_products', JSON.stringify(products));
+            updateCartUI();
+            renderCategoriesUI();
+            renderProducts();
+            renderOwnerPanel();
+            showToast('Produk dihapus', 'info');
+        }
+
+        function resetProductForm() {
+            document.getElementById('owner-form-title').textContent = 'Tambah Produk Baru';
+            document.getElementById('prod-id').value = '';
+            document.getElementById('prod-name').value = '';
+            document.getElementById('prod-category').value = '';
+            document.getElementById('prod-stock').value = '';
+            document.getElementById('prod-retail').value = '';
+            document.getElementById('prod-wholesale').value = '';
+            document.getElementById('prod-min-wholesale').value = '';
+            document.getElementById('prod-weight').value = '';
+            document.getElementById('prod-image-file').value = '';
+            uploadedProductImgBase64 = '';
+            document.getElementById('prod-image-preview').classList.add('hidden');
+        }
+
+        function renderOwnerPanel() {
+            renderOwnerCategorySelect();
+            renderOwnerCategoriesList();
+            document.getElementById('owner-products-list').innerHTML = products.map(p => {
+                const catName = getCategoryName(p.category);
+                return `
+                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-obsidian-950 gold-border">
+                    <img src="${p.image}" class="w-12 h-12 rounded-lg object-cover">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-semibold text-white truncate">${p.name}</p>
+                        <p class="text-[11px] text-gold-400">Stok: ${p.stock} • Ecer ${formatRp(p.retail_price)}${catName ? ` • ${catName}` : ''}</p>
+                    </div>
+                    <button onclick="editProductOwner('${p.id}')" class="p-2 text-gold-300 text-xs"><i class="fa-solid fa-pen"></i></button>
+                    <button onclick="deleteProductOwner('${p.id}')" class="p-2 text-red-400 text-xs"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `;
+            }).join('');
+            renderOwnerOrders();
+        }
+
+        function renderOwnerOrders() {
+            const box = document.getElementById('owner-tab-orders');
+            if (!orders.length) {
+                box.innerHTML = `<p class="text-xs text-gray-500 text-center py-6">Belum ada pesanan masuk.</p>`;
+                return;
+            }
+            box.innerHTML = orders.map(o => {
+                const isTransfer = o.paymentMethod === 'TRANSFER';
+                const payBadge = isTransfer
+                    ? 'bg-blue-950/70 text-blue-300 border-blue-500/40'
+                    : 'bg-amber-950/70 text-amber-300 border-amber-500/40';
+                const itemsHtml = (o.items || []).map(i => `
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                        <span class="text-gray-200 truncate"><span class="text-gold-400 font-semibold">${i.qty}x</span> ${i.name}</span>
+                        <span class="text-gray-400 shrink-0">${formatRp(i.subtotal || (i.price * i.qty))}</span>
+                    </div>
+                `).join('');
+                const proofHtml = isTransfer
+                    ? (o.proof
+                        ? `<div class="mt-2 pt-2 border-t border-gold-500/15 space-y-1.5">
+                               <p class="text-[11px] text-blue-300 font-semibold"><i class="fa-solid fa-receipt mr-1"></i>Bukti Transfer (ketuk untuk perbesar):</p>
+                               <img src="${o.proof}" onclick="openProofModal('${o.id}')" alt="Bukti Transfer ${o.id}" class="w-28 h-28 object-cover rounded-xl gold-border cursor-pointer hover:opacity-90 transition bg-obsidian-900">
+                           </div>`
+                        : `<p class="text-[11px] text-red-400 mt-1"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Bukti transfer belum terlampir.</p>`)
+                    : '';
+
+                return `
+                <div class="p-3.5 rounded-2xl bg-obsidian-950 gold-border space-y-2.5 text-xs">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="font-bold text-gold-300 text-sm">${o.id}</p>
+                            <p class="text-[10px] text-gray-400">${o.date}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold border ${payBadge}">
+                            <i class="fa-solid ${isTransfer ? 'fa-building-columns' : 'fa-hand-holding-dollar'} mr-1"></i>${o.paymentMethod}
+                        </span>
+                    </div>
+
+                    <!-- Nama & Jumlah Pesanan -->
+                    <div class="p-2.5 rounded-xl bg-obsidian-900/90 border border-gold-500/15 space-y-1">
+                        <p class="text-[10px] uppercase tracking-wider text-gold-400/90 font-semibold mb-1"><i class="fa-solid fa-bag-shopping mr-1"></i>Daftar Pesanan</p>
+                        ${itemsHtml}
+                    </div>
+
+                    <!-- Data & Alamat Pelanggan -->
+                    <div class="p-2.5 rounded-xl bg-obsidian-900/60 border border-gold-500/15 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-white font-semibold"><i class="fa-solid fa-user text-gold-400 mr-1.5"></i>${o.customer.name}</p>
+                            <button type="button" onclick="copyText('${o.customer.wa}', this)" class="px-2 py-0.5 rounded-md bg-obsidian-800 border border-gold-500/25 text-gold-300 text-[10px] hover:bg-obsidian-700 transition flex items-center gap-1">
+                                <i class="fa-regular fa-copy"></i> <span>${o.customer.wa}</span>
+                            </button>
+                        </div>
+                        <p class="text-gray-300 leading-relaxed"><i class="fa-solid fa-location-dot text-gold-400 mr-1.5"></i>${o.customer.address}${o.customer.note ? ` <span class="text-gold-300/90">(Patokan: ${o.customer.note})</span>` : ''}</p>
+                        <p class="text-[11px] text-emerald-400"><i class="fa-solid fa-truck text-emerald-400 mr-1.5"></i>${o.deliveryMethod === 'pickup' ? 'Ambil di Tempat' : 'Kirim ke ' + o.area}</p>
+                    </div>
+
+                    ${proofHtml}
+
+                    <div class="flex items-center justify-between pt-2 border-t border-gold-500/15">
+                        <div>
+                            <p class="text-[10px] text-gray-400">Total Bayar</p>
+                            <p class="font-bold text-sm text-gold-300">${formatRp(o.total)}</p>
+                        </div>
+                        <select onchange="updateOrderStatus('${o.id}', this.value)" class="p-2 rounded-lg bg-obsidian-800 gold-border text-gold-300 text-xs font-semibold">
+                            <option value="Dikemas" ${o.status==='Dikemas'?'selected':''}>Dikemas</option>
+                            <option value="Dikirim" ${o.status==='Dikirim'?'selected':''}>Dikirim</option>
+                            <option value="Selesai" ${o.status==='Selesai'?'selected':''}>Selesai</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        function openProofModal(orderId) {
+            const o = orders.find(x => x.id === orderId);
+            if (!o || !o.proof) return;
+            document.getElementById('proof-modal-img').src = o.proof;
+            document.getElementById('proof-modal').classList.remove('hidden');
+        }
+
+        function closeProofModal() {
+            document.getElementById('proof-modal').classList.add('hidden');
+        }
+
+        function updateOrderStatus(orderId, status) {
+            const o = orders.find(x => x.id === orderId);
+            if (!o) return;
+            o.status = status;
+            localStorage.setItem('tn_orders', JSON.stringify(orders));
+            renderOrders();
+            showToast(`Status ${orderId} diubah ke ${status}`, 'success');
+        }
+
+        // ================= SUPABASE & UTILITIES =================
+        function initSupabaseFromStorage() {
+            const url = localStorage.getItem('tn_sb_url') || '';
+            const key = localStorage.getItem('tn_sb_key') || '';
+            const urlEl = document.getElementById('sb-url');
+            const keyEl = document.getElementById('sb-key');
+            const statusEl = document.getElementById('db-status-text');
+            if (urlEl) urlEl.value = url;
+            if (keyEl) keyEl.value = key;
+            if (url && key && window.supabase) {
+                try {
+                    supabaseClient = window.supabase.createClient(url, key);
+                    if (statusEl) statusEl.textContent = 'Supabase Terhubung';
+                } catch (err) {
+                    supabaseClient = null;
+                    if (statusEl) statusEl.textContent = 'Mode Lokal Aktif';
+                }
+            } else {
+                supabaseClient = null;
+                if (statusEl) statusEl.textContent = 'Mode Lokal Aktif';
+            }
+        }
+
+        function saveSupabaseConfig() {
+            const url = document.getElementById('sb-url').value.trim();
+            const key = document.getElementById('sb-key').value.trim();
+            localStorage.setItem('tn_sb_url', url);
+            localStorage.setItem('tn_sb_key', key);
+            initSupabaseFromStorage();
+            showToast(url && key ? 'Kredensial Supabase disimpan!' : 'Kembali ke mode lokal', 'success');
+        }
+
+        function formatRp(num) {
+            return 'Rp' + (Number(num) || 0).toLocaleString('id-ID');
+        }
+
+        function copyText(text, btnEl = null) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (err) {
+                ok = false;
+            }
+            document.body.removeChild(ta);
+
+            if (ok) {
+                showToast(`Tersalin: ${text}`, 'success');
+                if (btnEl) {
+                    if (!btnEl.dataset.origHtml) btnEl.dataset.origHtml = btnEl.innerHTML;
+                    btnEl.innerHTML = `<i class="fa-solid fa-check text-emerald-400"></i> <span class="text-emerald-300">Tersalin</span>`;
+                    btnEl.classList.add('border-emerald-500/50', 'bg-emerald-950/60');
+                    clearTimeout(btnEl._copyTimer);
+                    btnEl._copyTimer = setTimeout(() => {
+                        btnEl.innerHTML = btnEl.dataset.origHtml;
+                        btnEl.classList.remove('border-emerald-500/50', 'bg-emerald-950/60');
+                    }, 1800);
+                }
+            } else {
+                showToast('Gagal menyalin teks', 'error');
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colorClass = type === 'success'
+                ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+                : type === 'error'
+                ? 'bg-red-950/95 border-red-500/50 text-red-200'
+                : 'bg-obsidian-900/95 border-gold-500/50 text-gold-200';
+            const iconClass = type === 'success'
+                ? 'fa-circle-check text-emerald-400'
+                : type === 'error'
+                ? 'fa-circle-xmark text-red-400'
+                : 'fa-circle-info text-gold-400';
+            toast.className = `flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-300 opacity-0 -translate-y-2 ${colorClass}`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', '-translate-y-2');
+                toast.classList.add('opacity-100', 'translate-y-0');
+            });
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>

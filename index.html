@@ -750,8 +750,21 @@
         let uploadedProductImgBase64 = '';
         let isOwnerLoggedIn = false;
         let supabaseClient = null;
-        let secretTapCount = 0;
-        let secretTapTimer = null;
+
+const SUPABASE_URL = 'https://ziroommqipfsxgdxsuvg.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_9bhugxbTP5mIg9MQq5ZdEw_57olLlNr';
+
+function initSupabaseClient() {
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    console.warn('SDK Supabase belum termuat.');
+    return null;
+  }
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  return supabaseClient;
+}
+
+let secretTapCount = 0;
+let secretTapTimer = null;
 
         // ================= SECRET OWNER ACCESS (5x tap logo) =================
         function handleSecretOwnerTap() {
@@ -805,7 +818,7 @@ async function verifyOwnerPin() {
 
         // ================= INIT APP =================
         function initApp() {
-            initSupabaseFromStorage();
+            initSupabaseClient();
             loadCustomerUI();
             renderCategoriesUI();
             renderProducts();

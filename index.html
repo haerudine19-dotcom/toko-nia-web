@@ -1719,7 +1719,7 @@ async function verifyOwnerPin() {
             reader.readAsDataURL(file);
         }
 
-        function saveProductOwner(e) {
+        async function saveProductOwner(e) {
             e.preventDefault();
             const id = document.getElementById('prod-id').value;
             const data = {
@@ -1734,16 +1734,31 @@ async function verifyOwnerPin() {
                 image: uploadedProductImgBase64 || 'https://placehold.co/400x400/16161B/D4AF37?text=Toko+Nia'
             };
 
+            let savedProduct = data;
+
             if (id) {
                 const idx = products.findIndex(p => p.id === id);
                 if (idx !== -1) {
                     if (!uploadedProductImgBase64) data.image = products[idx].image;
                     products[idx] = data;
+                    savedProduct = products[idx];
                 }
             } else {
                 products.unshift(data);
             }
             localStorage.setItem('tn_products', JSON.stringify(products));
+            const productToSave = savedProduct;
+if (typeof supabaseClient !== 'undefined' && supabaseClient) {
+  const { error } = await supabaseClient
+    .from('products')
+    .upsert(productToSave, { onConflict: 'id' });
+
+  if (error) {
+    console.error('Gagal simpan ke Supabase:', error);
+    showToast('Tersimpan lokal, tapi gagal ke Supabase: ' + error.message, 'error');
+      return;
+  }
+}
             resetProductForm();
             renderCategoriesUI();
             renderProducts();
